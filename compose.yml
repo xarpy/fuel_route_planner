@@ -1,0 +1,89 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-spotter}"
+      POSTGRES_USER: "${POSTGRES_USER:-spotter}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-spotter}"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  cache:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  bootstrap:
+    build: .
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: "${POSTGRES_DB:-spotter}"
+      POSTGRES_USER: "${POSTGRES_USER:-spotter}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-spotter}"
+      DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:-local-development-only}"
+      DJANGO_DEBUG: "0"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - import-logs:/app/logs
+      - type: bind
+        source: ${FUEL_PRICE_CSV:-./data/fuel-prices-for-be-assessment.csv}
+        target: /input/fuel-prices.csv
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${FUEL_COORDINATE_CSV:-./data/station-coordinates.csv}
+        target: /input/coordinates.csv
+        read_only: true
+        bind:
+          create_host_path: false
+    command:
+      - sh
+      - -ec
+      - |
+        python manage.py migrate --noinput
+        python manage.py import_fuel_prices /input/fuel-prices.csv --coordinates /input/coordinates.csv
+  api:
+    build: .
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: "${POSTGRES_DB:-spotter}"
+      POSTGRES_USER: "${POSTGRES_USER:-spotter}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-spotter}"
+      REDIS_URL: redis://cache:6379/0
+      ORS_API_KEY: "${ORS_API_KEY:-}"
+      DRF_ROUTE_PLAN_RATE: "${DRF_ROUTE_PLAN_RATE:-10/min}"
+      DRF_NUM_PROXIES: "${DRF_NUM_PROXIES:-0}"
+      DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:-local-development-only}"
+      DJANGO_ALLOWED_HOSTS: "${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,[::1]}"
+      DJANGO_DEBUG: "${DJANGO_DEBUG:-0}"
+      STATION_CORRIDOR_MILES: "${STATION_CORRIDOR_MILES:-3}"
+    command:
+      - gunicorn
+      - --bind
+      - "0.0.0.0:8000"
+      - --workers
+      - "2"
+      - --timeout
+      - "35"
+      - --no-control-socket
+      - core.wsgi:application
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+      cache:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+
+volumes:
+  db-data:
+  import-logs:

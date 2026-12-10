@@ -1,0 +1,81 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Django: Runner Integrated",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "windows": {
+        "python": "${workspaceFolder}/.venv/Scripts/python.exe"
+      },
+      "program": "${workspaceFolder}/manage.py",
+      "cwd": "${workspaceFolder}",
+      "args": ["runserver", "127.0.0.1:8001", "--noreload"],
+      "preLaunchTask": "Django: migrate SQLite",
+      "django": true,
+      "envFile": "${workspaceFolder}/.env",
+      "env": {
+        "DJANGO_SETTINGS_MODULE": "core.settings",
+        "DATABASE_URL": "",
+        "POSTGRES_HOST": ""
+      },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Django: API Locally",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "windows": {
+        "python": "${workspaceFolder}/.venv/Scripts/python.exe"
+      },
+      "program": "${workspaceFolder}/manage.py",
+      "cwd": "${workspaceFolder}",
+      "args": ["runserver", "127.0.0.1:8001", "--noreload"],
+      "django": true,
+      "envFile": "${workspaceFolder}/.env",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Django: migrate (SQLite)",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "windows": {
+        "python": "${workspaceFolder}/.venv/Scripts/python.exe"
+      },
+      "program": "${workspaceFolder}/manage.py",
+      "cwd": "${workspaceFolder}",
+      "args": ["migrate", "--noinput"],
+      "envFile": "${workspaceFolder}/.env",
+      "env": {
+        "DJANGO_SETTINGS_MODULE": "core.settings",
+        "DATABASE_URL": "",
+        "POSTGRES_HOST": ""
+      },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Python: pytest",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "windows": {
+        "python": "${workspaceFolder}/.venv/Scripts/python.exe"
+      },
+      "module": "pytest",
+      "cwd": "${workspaceFolder}",
+      "args": ["tests"],
+      "env": {
+        "DATABASE_URL": "",
+        "REDIS_URL": ""
+      },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}

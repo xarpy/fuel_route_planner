@@ -1,0 +1,17 @@
+.venv
+.git
+.agents
+.aws
+.codex
+.artifacts
+.env
+.env.*
+secrets
+.vscode
+.ruff_cache
+.coverage
+.coverage.*
+**/__pycache__
+*.sqlite3
+logs
+fuel-prices-for-be-assessment.csv

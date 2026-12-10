@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Django: migrate SQLite",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": {
+        "command": "${workspaceFolder}/.venv/Scripts/python.exe"
+      },
+      "args": ["${workspaceFolder}/manage.py", "migrate", "--noinput"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "DJANGO_SETTINGS_MODULE": "core.settings",
+          "DATABASE_URL": "",
+          "POSTGRES_HOST": ""
+        }
+      },
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+[project]
+name = "fuel-route-planner"
+version = "0.1.0"
+description = "Django API for US road trips and cost-aware fuel stops"
+readme = "README.md"
+requires-python = ">=3.12"
+keywords = ["django", "openapi", "routing", "fuel-planning", "geojson"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Web Environment",
+    "Framework :: Django :: 6.1",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Internet :: WWW/HTTP",
+]
+dependencies = [
+    "django==6.1.4",
+    "djangorestframework>=3.18,<3.19",
+    "drf-spectacular>=0.30,<0.31",
+    "gunicorn>=23",
+    "httpx>=0.28",
+    "psycopg[binary]>=3.2",
+    "redis>=6",
+    "shapely>=2.1",
+]
+
+[dependency-groups]
+dev = [
+    "coverage[toml]",
+    "pyshp>=3.1",
+    "pytest",
+    "pytest-cov",
+    "pytest-django",
+    "python-dotenv>=1.2,<2",
+    "ruff>=0.14",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "core.settings"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["core", "fuel_stations", "trip_planning"]
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10

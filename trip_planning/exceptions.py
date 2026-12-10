@@ -1,0 +1,10 @@
+"""Route planning failures with stable public error codes."""
+
+
+class PlanningError(Exception):
+    """A failure the API can report without exposing provider details."""
+
+    def __init__(self, code: str, message: str, status: int) -> None:
+        super().__init__(message)
+        self.code = code
+        self.status = status

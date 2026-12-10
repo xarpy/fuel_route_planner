@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fuel route plan</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { font: 1rem system-ui, sans-serif; max-width: 70rem; margin: 1.5rem auto; padding: 0 1rem; }
+    #map { height: clamp(20rem, 60vh, 42rem); }
+    ol { padding-left: 1.5rem; }
+    li { margin-block: .55rem; }
+  </style>
+</head>
+<body>
+  {% with plan=trip.result %}
+  <h1>Fuel route plan</h1>
+  <p>{{ plan.distance_miles }} mi · ${{ plan.total_fuel_spend_usd }} in estimated fuel purchases</p>
+  <div id="map" aria-label="Route and fueling stops"></div>
+  {% if plan.fuel_stops %}
+  <h2>Fuel stops</h2>
+  <ol>
+    {% for stop in plan.fuel_stops %}
+    <li>{{ stop.name }} · {{ stop.city }}, {{ stop.state }} · {{ stop.gallons_purchased }} gal · ${{ stop.subtotal_usd }}</li>
+    {% endfor %}
+  </ol>
+  <p>The map shows the base route. Access distances to the stations are estimated.</p>
+  {% else %}
+  <p>No refueling required.</p>
+  {% endif %}
+  <p>Routing provider: <a href="https://openrouteservice.org/">openrouteservice</a>.</p>
+  {{ plan|json_script:"route-plan" }}
+  {% endwith %}
+  <script>
+    const plan = JSON.parse(document.getElementById("route-plan").textContent);
+    const map = L.map("map");
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      referrerPolicy: "strict-origin-when-cross-origin",
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+    const route = L.geoJSON(plan.route_geojson).addTo(map);
+    function addMarker(lat, lon, label) {
+      const content = document.createElement("span");
+      content.textContent = label;
+      L.marker([lat, lon]).addTo(map).bindPopup(content);
+    }
+    addMarker(plan.start.coordinates[1], plan.start.coordinates[0], "Start");
+    addMarker(plan.finish.coordinates[1], plan.finish.coordinates[0], "Destination");
+    plan.fuel_stops.forEach((stop, index) => {
+      addMarker(stop.latitude, stop.longitude, (index + 1) + ". " + stop.name + " · " + stop.gallons_purchased + " gal");
+    });
+    const bounds = route.getBounds();
+    plan.fuel_stops.forEach(stop => bounds.extend([stop.latitude, stop.longitude]));
+    map.fitBounds(bounds, { padding: [24, 24], maxZoom: 14 });
+  </script>
+</body>
+</html>
